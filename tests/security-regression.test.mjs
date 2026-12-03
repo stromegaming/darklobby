@@ -3,10 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const contact = await readFile(new URL('../contact.html', import.meta.url), 'utf8');
-const dashboardWrapped = await readFile(new URL('../admin/dashboard.html', import.meta.url), 'utf8');
-const encoded = dashboardWrapped.match(/atob\("([^"]+)"\)/);
-assert.ok(encoded, 'expected dashboard source wrapper');
-const dashboard = Buffer.from(encoded[1], 'base64').toString('utf8');
+const dashboard = await readFile(new URL('../admin/dashboard.html', import.meta.url), 'utf8');
 
 test('contact form HTML-encodes visitor text before persistence', () => {
   assert.match(contact, /function escapeHTML\(value\)/);
@@ -24,7 +21,7 @@ test('contact form validates visitor input lengths and email format', () => {
   assert.match(contact, /rawEmail\.length > 254/);
   assert.match(contact, /rawSubject\.length > 150/);
   assert.match(contact, /rawMessage\.length > 5000/);
-  assert.match(contact, /\/\^\[\^\\s@\]\+@\[\^\\s@\]\+\\\.\[\^\\s@\]\+\$\//);
+  assert.ok(contact.includes("!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(rawEmail)"));
 });
 
 test('contact form displays Firebase errors as text, not HTML', () => {
