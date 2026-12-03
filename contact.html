@@ -253,14 +253,6 @@
 
         let correctAnswer;
 
-        // Encode visitor-supplied text before it is stored and later rendered by the admin UI.
-        function escapeHTML(value) {
-            return String(value ?? '').replace(/[&<>"']/g, char => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;',
-                '"': '&quot;', "'": '&#39;'
-            })[char]);
-        }
-
         // Math Logic
         function generateMath() {
             const num1 = Math.floor(Math.random() * 10);
@@ -311,12 +303,11 @@
                 return;
             }
 
-            // Encode free-text fields before persistence because the admin UI currently renders
-            // message records as HTML. This is defense-in-depth; output encoding is still required.
-            const nameData = escapeHTML(rawName);
-            const emailData = escapeHTML(rawEmail);
-            const subjectData = escapeHTML(rawSubject);
-            const messageData = escapeHTML(rawMessage);
+            // Store validated plain text. Admin renderers must use textContent, never HTML interpolation.
+            const nameData = rawName;
+            const emailData = rawEmail;
+            const subjectData = rawSubject;
+            const messageData = rawMessage;
 
             // Save to Firebase
             messagesRef.push({
