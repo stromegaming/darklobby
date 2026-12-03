@@ -300,7 +300,7 @@
             const rawMessage = String(formData.get('message') || '').trim();
 
             if (!rawName || rawName.length > 100 ||
-                !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(rawEmail) || rawEmail.length > 254 ||
+                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail) || rawEmail.length > 254 ||
                 !rawSubject || rawSubject.length > 150 ||
                 !rawMessage || rawMessage.length > 5000) {
                 res.style.display = "block";
