@@ -5,23 +5,17 @@ import { readFile } from 'node:fs/promises';
 const contact = await readFile(new URL('../contact.html', import.meta.url), 'utf8');
 const dashboard = await readFile(new URL('../admin/dashboard.html', import.meta.url), 'utf8');
 
-test('contact form HTML-encodes visitor text before persistence', () => {
-  assert.match(contact, /function escapeHTML\(value\)/);
-  assert.match(contact, /'&': '&amp;'/);
-  assert.match(contact, /'<': '&lt;'/);
-  assert.match(contact, /'"': '&quot;'/);
-  assert.match(contact, /"'": '&#39;'/);
-  for (const field of ['rawName', 'rawEmail', 'rawSubject', 'rawMessage']) {
-    assert.match(contact, new RegExp('escapeHTML\\(' + field + '\\)'));
-  }
-});
-
-test('contact form validates visitor input lengths and email format', () => {
+test('contact form validates and stores visitor input as plain text', () => {
   assert.match(contact, /rawName\.length > 100/);
   assert.match(contact, /rawEmail\.length > 254/);
   assert.match(contact, /rawSubject\.length > 150/);
   assert.match(contact, /rawMessage\.length > 5000/);
   assert.ok(contact.includes("!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(rawEmail)"));
+  assert.match(contact, /const nameData = rawName/);
+  assert.match(contact, /const emailData = rawEmail/);
+  assert.match(contact, /const subjectData = rawSubject/);
+  assert.match(contact, /const messageData = rawMessage/);
+  assert.doesNotMatch(contact, /function escapeHTML/);
 });
 
 test('contact form displays Firebase errors as text, not HTML', () => {
